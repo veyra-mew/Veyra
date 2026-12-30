@@ -1,0 +1,25 @@
+name: Veyra
+
+options:
+  bundleIdPrefix: com.veyra
+  deploymentTarget:
+    iOS: "16.0"
+
+targets:
+  Veyra:
+    type: application
+    platform: iOS
+    sources:
+      - path: .
+        excludes:
+          - project.yml
+          - README.md
+          - LICENSE
+          - .gitignore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.veyra.app
+        PRODUCT_NAME: Veyra
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
