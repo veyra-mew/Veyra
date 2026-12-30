@@ -1,7 +1,7 @@
 
 workflows:
-  veyra-build:
-    name: Veyra iOS Build
+  veyra-ipa:
+    name: Veyra iPhone IPA
     max_build_duration: 60
     instance_type: mac_mini_m2
 
@@ -21,18 +21,29 @@ workflows:
           set -e
           xcodegen generate
 
-      - name: Build Veyra
+      - name: Build for physical iPhone
         script: |
           set -e
           xcodebuild \
             -project Veyra.xcodeproj \
             -scheme Veyra \
             -configuration Debug \
-            -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
             -derivedDataPath build \
+            CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
             build
 
+      - name: Package unsigned IPA
+        script: |
+          set -e
+          APP_PATH="build/Build/Products/Debug-iphoneos/Veyra.app"
+          test -d "$APP_PATH"
+          mkdir -p Payload
+          rm -rf Payload/Veyra.app
+          cp -R "$APP_PATH" Payload/Veyra.app
+          /usr/bin/ditto -c -k --sequesterRsrc --keepParent Payload Veyra.ipa
+
     artifacts:
-      - build/Build/Products/Debug-iphonesimulator/Veyra.app
+      - Veyra.ipa
