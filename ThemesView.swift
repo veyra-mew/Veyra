@@ -1,34 +1,18 @@
 
 import SwiftUI
+import PhotosUI
+import UIKit
 
 struct ThemesView: View {
     @State private var selectedTheme = "Midnight"
-    
-    private let themes: [Theme] = [
-        Theme(
-            name: "Midnight",
-            description: "Deep black and subtle purple",
-            icon: "moon.stars.fill",
-            color: .purple
-        ),
-        Theme(
-            name: "Crystal",
-            description: "Clean silver and frosted glass",
-            icon: "diamond.fill",
-            color: .cyan
-        ),
-        Theme(
-            name: "Aurora",
-            description: "Soft colourful gradients",
-            icon: "sparkles",
-            color: .mint
-        ),
-        Theme(
-            name: "Obsidian",
-            description: "Minimal dark aesthetic",
-            icon: "circle.hexagongrid.fill",
-            color: .gray
-        )
+    @State private var selectedPhoto: PhotosPickerItem?
+    @State private var importedIcon: UIImage?
+
+    private let themes = [
+        "Midnight",
+        "Crystal",
+        "Aurora",
+        "Obsidian"
     ]
 
     var body: some View {
@@ -36,55 +20,32 @@ struct ThemesView: View {
             VeyraBackground()
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment: .leading, spacing: 20) {
+                    Text("Make it yours.")
+                        .font(.largeTitle.bold())
 
-                    VStack(alignment: .leading, spacing: 7) {
-                        Text("Make it yours.")
-                            .font(.largeTitle.bold())
-
-                        Text("Explore your personal aesthetic.")
-                            .foregroundStyle(.secondary)
-                    }
-
-                    Text("AVAILABLE THEMES")
-                        .font(.caption.bold())
-                        .tracking(2)
+                    Text("Choose a visual style for your Veyra experience.")
                         .foregroundStyle(.secondary)
 
-                    ForEach(themes) { theme in
+                    ForEach(themes, id: \.self) { theme in
                         Button {
-                            selectedTheme = theme.name
+                            selectedTheme = theme
                         } label: {
                             GlassCard {
-                                HStack(spacing: 15) {
-                                    ZStack {
-                                        RoundedRectangle(
-                                            cornerRadius: 16
-                                        )
-                                        .fill(theme.color.opacity(0.18))
-                                        .frame(width: 55, height: 55)
+                                HStack {
+                                    Image(systemName: "paintpalette.fill")
+                                        .font(.title2)
+                                        .foregroundStyle(.purple)
 
-                                        Image(systemName: theme.icon)
-                                            .font(.title2)
-                                            .foregroundStyle(theme.color)
-                                    }
-
-                                    VStack(alignment: .leading, spacing: 5) {
-                                        Text(theme.name)
-                                            .font(.headline)
-                                            .foregroundStyle(.white)
-
-                                        Text(theme.description)
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                    }
+                                    Text(theme)
+                                        .font(.headline)
+                                        .foregroundStyle(.white)
 
                                     Spacer()
 
-                                    if selectedTheme == theme.name {
+                                    if selectedTheme == theme {
                                         Image(systemName: "checkmark.circle.fill")
                                             .foregroundStyle(.purple)
-                                            .font(.title2)
                                     }
                                 }
                             }
@@ -93,23 +54,37 @@ struct ThemesView: View {
                     }
 
                     GlassCard {
-                        VStack(alignment: .leading, spacing: 12) {
-                            Label(
-                                "Custom icon library",
-                                systemImage: "square.grid.2x2"
-                            )
-                            .font(.headline)
+                        VStack(alignment: .leading, spacing: 14) {
+                            Label("Custom icon", systemImage: "photo")
+                                .font(.headline)
 
-                            Text("Your own icon collections will live here.")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                            if let importedIcon {
+                                Image(uiImage: importedIcon)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: 100, height: 100)
+                                    .clipShape(RoundedRectangle(cornerRadius: 20))
+                            } else {
+                                Image(systemName: "app.dashed")
+                                    .font(.system(size: 55))
+                                    .foregroundStyle(.secondary)
+                            }
 
-                            Text("COMING SOON")
-                                .font(.caption2.bold())
-                                .tracking(1)
-                                .foregroundStyle(.purple)
+                            PhotosPicker(
+                                selection: $selectedPhoto,
+                                matching: .images
+                            ) {
+                                Label("Choose from Photos", systemImage: "plus")
+                                    .fontWeight(.semibold)
+                                    .frame(maxWidth: .infinity)
+                                    .padding()
+                                    .background(
+                                        Color.purple.opacity(0.35),
+                                        in: RoundedRectangle(cornerRadius: 14)
+                                    )
+                            }
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .frame(maxWidth: .infinity)
                     }
                 }
                 .padding()
@@ -117,13 +92,15 @@ struct ThemesView: View {
         }
         .navigationTitle("Themes")
         .toolbarColorScheme(.dark, for: .navigationBar)
-    }
-}
+        .onChange(of: selectedPhoto) { newItem in
+            Task {
+                guard let data = try? await newItem?.loadTransferable(type: Data.self),
+                      let image = UIImage(data: data) else {
+                    return
+                }
 
-struct Theme: Identifiable {
-    let id = UUID()
-    let name: String
-    let description: String
-    let icon: String
-    let color: Color
+                importedIcon = image
+            }
+        }
+    }
 }
