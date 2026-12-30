@@ -268,41 +268,6 @@ struct HomeFeature: View {
     }
 }
 
-// MARK: - Themes
-
-struct ThemesView: View {
-    var body: some View {
-        ZStack {
-            VeyraBackground()
-
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    GlassCard {
-                        VStack(alignment: .leading, spacing: 12) {
-                            Image(systemName: "paintpalette")
-                                .font(.largeTitle)
-
-                            Text("Themes & Icons")
-                                .font(.title2.bold())
-
-                            Text("Explore custom icon collections and visual styles.")
-                                .foregroundStyle(.secondary)
-
-                            Text("COMING IN A FUTURE UPDATE")
-                                .font(.caption2.bold())
-                                .tracking(1)
-                                .foregroundStyle(.purple)
-                        }
-                    }
-                }
-                .padding()
-            }
-        }
-        .navigationTitle("Themes")
-        .toolbarColorScheme(.dark, for: .navigationBar)
-    }
-}
-
 // MARK: - Device Information
 
 struct DeviceView: View {
