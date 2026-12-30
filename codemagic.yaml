@@ -1,22 +1,17 @@
-
 workflows:
   veyra-build:
     name: Veyra iOS Build
     max_build_duration: 60
     instance_type: mac_mini_m2
-
     environment:
       xcode: latest
-
     scripts:
       - name: Install XcodeGen
         script: |
           brew install xcodegen
-
       - name: Generate Xcode project
         script: |
           xcodegen generate
-
       - name: Build Veyra
         script: |
           xcodebuild \
@@ -24,8 +19,17 @@ workflows:
             -scheme Veyra \
             -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             build
-
+      - name: Take screenshot
+        script: |
+          set -e
+          ID=$(xcrun simctl list devices available | grep -m1 'iPhone' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" build/Build/Products/Debug-iphonesimulator/Veyra.app
+          xcrun simctl launch "$ID" com.veyra.app
+          sleep 15
+          xcrun simctl io "$ID" screenshot veyra.png
     artifacts:
-      - build/Build/Products/Debug-iphonesimulator/*.app
+      - veyra.png
