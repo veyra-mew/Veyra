@@ -11,11 +11,8 @@ targets:
     platform: iOS
     sources:
       - path: .
-        excludes:
-          - project.yml
-          - README.md
-          - LICENSE
-          - .gitignore
+        includes:
+          - "*.swift"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.veyra.app
@@ -23,3 +20,7 @@ targets:
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        GENERATE_INFOPLIST_FILE: YES
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+    scheme: {}
